@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <style>
+        body {
+            background-color: #ffe0e9;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; 
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 100;
+        }
+
+        h1 { color: #d63384; margin-bottom: 30px; }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 50px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            /* This handles the 60fps smooth movement */
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        #yesBtn {
+            background-color: #ff4d6d;
+            color: white;
+        }
+
+        #noBtn {
+            background-color: #6c757d;
+            color: white;
+            position: relative;
+        }
+
+        /* The jump/shake animation triggered only on "click" attempt */
+        .jump-active {
+            animation: hit-shake 0.3s ease-in-out;
+        }
+
+        @keyframes hit-shake {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.8) rotate(5deg); }
+            100% { transform: scale(1); }
+        }
+
+        /* Celebration Confetti */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -20px;
+            z-index: 10;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(110vh) rotate(720deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContainer">
+        <h1 id="question">Will you be my Valentine? 💖</h1>
+        <div class="btn-container">
+            <button id="yesBtn" onclick="celebrate()">Yes</button>
+            <button id="noBtn" onmouseover="moveButton()">No</button>
+        </div>
+    </div>
+
+    <script>
+        function moveButton() {
+            const btn = document.getElementById('noBtn');
+            
+            // 1. Add the "click attempt" animation
+            btn.classList.add('jump-active');
+            setTimeout(() => btn.classList.remove('jump-active'), 300);
+
+            // 2. Logic to keep it away from Yes button but NOT too far down
+            // We limit the random range to a 150px radius
+            const moveRange = 150; 
+            let randomX = (Math.random() - 0.5) * (moveRange * 2.5);
+            let randomY = (Math.random() - 0.5) * (moveRange * 1.5); // Smaller Y range to prevent "too far down"
+
+            // Ensure it actually jumps a minimum distance so it's hard to catch
+            if (Math.abs(randomX) < 80) randomX += (randomX < 0 ? -100 : 100);
+            if (Math.abs(randomY) < 50) randomY += (randomY < 0 ? -70 : 70);
+
+            // Apply smooth position change
+            btn.style.left = `${randomX}px`;
+            btn.style.top = `${randomY}px`;
+        }
+
+        function celebrate() {
+            const container = document.getElementById('mainContainer');
+            
+            container.innerHTML = `
+                <h1>YAY! 🎉</h1>
+                <p>I knew you couldn't say no!</p>
+                <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHp1eXpscmR6eXp6Znd6eXp6Znd6eXp6Znd6eXp6Znd6eXp6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9iZCZjdD1n/MDJ9IbxxvDUQM/giphy.gif" width="200">
+            `;
+
+            // Consistent drop celebration
+            setInterval(createSingleConfetti, 100);
+        }
+
+        function createSingleConfetti() {
+            const confetti = document.createElement('div');
+            confetti.classList.add('confetti');
+            confetti.style.left = Math.random() * 100 + "vw";
+            confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 80%, 60%)`;
+            
+            const duration = Math.random() * 2 + 3;
+            confetti.style.animationDuration = duration + "s";
+            
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), duration * 1000);
+        }
+    </script>
+</body>
+</html>
